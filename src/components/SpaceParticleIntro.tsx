@@ -48,8 +48,10 @@ export default function SpaceParticleIntro({
       width < 768 || window.matchMedia("(pointer: coarse)").matches;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 120);
-    camera.position.set(0, 0, 5.9);
+    const aspect = width / height;
+    const baseCameraZ = aspect < 1 ? 5.9 / Math.max(aspect * 1.18, 0.55) : 5.9;
+    const camera = new THREE.PerspectiveCamera(44, aspect, 0.1, 120);
+    camera.position.set(0, 0, baseCameraZ);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: false,
@@ -559,7 +561,11 @@ export default function SpaceParticleIntro({
       if (!container) return;
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || window.innerHeight;
-      camera.aspect = w / h;
+      const newAspect = w / h;
+      camera.aspect = newAspect;
+      if (!triggeredRef.current) {
+        camera.position.z = newAspect < 1 ? 5.9 / Math.max(newAspect * 1.18, 0.55) : 5.9;
+      }
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
       const pr = Math.min(window.devicePixelRatio, isMobile ? 1 : 1.25);
