@@ -540,7 +540,7 @@ export default function PortfolioExperience({
         <div className="relative z-10 mx-auto w-full max-w-7xl px-6 md:pl-44 md:pr-12 lg:pl-48">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             {/* Left: Photorealistic 3D Anatomical Eyeball */}
-            <div className="flex flex-col items-center lg:col-span-5">
+            <div className="flex min-w-0 w-full flex-col items-center lg:col-span-5">
               <div className="w-full text-center lg:text-left">
                 <p className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.28em] text-cyan-300/90 uppercase">
                   <Eye className="h-3.5 w-3.5" />
@@ -561,7 +561,7 @@ export default function PortfolioExperience({
             </div>
 
             {/* Right: Highlighted Retinobolic Flagship Card */}
-            <div className="lg:col-span-7">
+            <div className="min-w-0 w-full lg:col-span-7">
               <div className="mb-3 flex items-center gap-2 font-mono text-xs font-medium text-cyan-300">
                 <Activity className="h-4 w-4 animate-pulse" />
                 <span>Featured Healthcare AI System — Live on Vercel</span>
@@ -588,7 +588,7 @@ export default function PortfolioExperience({
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-6 md:pl-44 md:pr-12 lg:pl-48">
           <div className="grid items-center gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-5">
+            <div className="min-w-0 w-full lg:col-span-5">
               <p className="font-mono text-xs tracking-[0.3em] text-violet-300/90 uppercase">
                 Chapter III — EcoTech &amp; Cross-Platform Mobile
               </p>
@@ -609,7 +609,7 @@ export default function PortfolioExperience({
               </div>
             </div>
 
-            <div className="lg:col-span-7">
+            <div className="min-w-0 w-full lg:col-span-7">
               <GlassProjectCard project={ECOTECH_PROJECT} />
             </div>
           </div>
