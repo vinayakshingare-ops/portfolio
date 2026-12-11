@@ -197,7 +197,7 @@ export default function RetinobolicEyeScene() {
       powerPreference: "high-performance",
     });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.1;
@@ -243,20 +243,19 @@ export default function RetinobolicEyeScene() {
     eyeMesh.rotation.x = Math.PI / 2;
     eyeballGroup.add(eyeMesh);
 
-    // Glossy Wet Cornea Outer Dome (skip expensive transmission pass on mobile GPUs)
-    const corneaGeo = new THREE.SphereGeometry(1.455, isMobile ? 36 : 64, isMobile ? 36 : 64);
+    // Glossy Wet Cornea Outer Dome (no expensive double transmission pass in Chrome)
+    const corneaGeo = new THREE.SphereGeometry(1.455, isMobile ? 36 : 48, isMobile ? 36 : 48);
     const corneaMat = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
-      roughness: 0.02,
+      roughness: 0.03,
       metalness: 0.0,
-      transmission: isMobile ? 0 : 0.92,
       transparent: true,
-      opacity: isMobile ? 0.22 : 0.34,
+      opacity: 0.24,
       ior: 1.4,
       reflectivity: 1.0,
       clearcoat: 1.0,
       clearcoatRoughness: 0.02,
-      envMapIntensity: 2.4,
+      envMapIntensity: 2.2,
     });
     const corneaMesh = new THREE.Mesh(corneaGeo, corneaMat);
     eyeballGroup.add(corneaMesh);

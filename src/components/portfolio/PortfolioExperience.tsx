@@ -89,7 +89,7 @@ function GlassProjectCard({
       ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`gsap-glass-card group relative overflow-hidden rounded-3xl border border-white/15 bg-black/60 backdrop-blur-md md:bg-black/50 md:backdrop-blur-xl shadow-[0_24px_80px_rgba(0,0,0,0.65)] transition-all duration-300 ease-out hover:border-cyan-400/45 hover:shadow-[0_28px_80px_rgba(56,189,248,0.16)] ${
+      className={`gsap-glass-card group relative overflow-hidden rounded-3xl border border-white/15 bg-black/60 backdrop-blur-md md:bg-black/50 md:backdrop-blur-md shadow-[0_24px_80px_rgba(0,0,0,0.65)] transition-all duration-300 ease-out hover:border-cyan-400/45 hover:shadow-[0_28px_80px_rgba(56,189,248,0.16)] ${
         featured ? "p-7 sm:p-9" : "p-6 sm:p-7"
       }`}
     >
@@ -347,7 +347,7 @@ export default function PortfolioExperience({
       {isEntered && <RealSpaceBackground />}
 
       {/* Top Minimal Sticky Bar */}
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-[#020308]/75 backdrop-blur-xl">
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-[#020308]/75 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-8">
           <button
             onClick={() => scrollToChapter("identity")}
@@ -433,7 +433,7 @@ export default function PortfolioExperience({
         aria-label="Mobile Chapter Navigation"
         className="fixed inset-x-4 bottom-4 z-40 flex justify-center md:hidden"
       >
-        <div className="flex items-center gap-1 rounded-full border border-white/15 bg-black/75 p-1.5 backdrop-blur-xl shadow-[0_12px_40px_rgba(0,0,0,0.75)]">
+        <div className="flex items-center gap-1 rounded-full border border-white/15 bg-black/75 p-1.5 backdrop-blur-md shadow-[0_12px_40px_rgba(0,0,0,0.75)]">
           {CHAPTERS.map((ch) => {
             const isActive = activeChapter === ch.id;
             return (
@@ -501,7 +501,7 @@ export default function PortfolioExperience({
               {PROFILE.roleLine}
             </p>
 
-            <div className="gsap-glass-card mt-8 max-w-lg rounded-3xl border border-white/15 bg-black/50 p-6 backdrop-blur-xl shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
+            <div className="gsap-glass-card mt-8 max-w-lg rounded-3xl border border-white/15 bg-black/50 p-6 backdrop-blur-md shadow-[0_24px_80px_rgba(0,0,0,0.65)]">
               <p className="text-sm leading-relaxed text-slate-200">
                 Focused on building intelligent systems across{" "}
                 <span className="text-cyan-300">HealthTech</span>,{" "}
@@ -601,7 +601,7 @@ export default function PortfolioExperience({
               </p>
 
               {/* Central Scroll-Driven & Interactive 3D SmartLCA Terrain Map */}
-              <div className="mt-6 rounded-3xl border border-emerald-400/20 bg-black/45 p-4 backdrop-blur-xl shadow-[0_20px_50px_rgba(16,185,129,0.12)]">
+              <div className="mt-6 rounded-3xl border border-emerald-400/20 bg-black/45 p-4 backdrop-blur-md shadow-[0_20px_50px_rgba(16,185,129,0.12)]">
                 <SmartLCATerrainMap scrollProgress={prismProgress} />
                 <p className="mt-2 text-center font-mono text-[10px] tracking-[0.2em] text-cyan-200/80 uppercase">
                   3D Satellite NDVI &amp; Mining Map — Drag or Scroll
@@ -689,7 +689,7 @@ export default function PortfolioExperience({
               return (
                 <div
                   key={group.category}
-                  className="gsap-glass-card rounded-3xl border border-white/15 bg-black/50 p-6 sm:p-7 backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-cyan-300/40"
+                  className="gsap-glass-card rounded-3xl border border-white/15 bg-black/50 p-6 sm:p-7 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-cyan-300/40"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -754,7 +754,7 @@ export default function PortfolioExperience({
               href={PROFILE.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/[0.06] px-6 py-3.5 font-grotesk text-sm font-medium text-white backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/[0.14]"
+              className="group inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-white/[0.06] px-6 py-3.5 font-grotesk text-sm font-medium text-white backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/[0.14]"
             >
               <GitHubIcon className="h-4 w-4" />
               GitHub (vinayakshingare-ops)
@@ -765,7 +765,7 @@ export default function PortfolioExperience({
               href={PROFILE.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2.5 rounded-full border border-sky-400/35 bg-sky-400/10 px-6 py-3.5 font-grotesk text-sm font-medium text-sky-100 backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-300/70 hover:bg-sky-400/20"
+              className="group inline-flex items-center gap-2.5 rounded-full border border-sky-400/35 bg-sky-400/10 px-6 py-3.5 font-grotesk text-sm font-medium text-sky-100 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-300/70 hover:bg-sky-400/20"
             >
               <LinkedInIcon className="h-4 w-4" />
               LinkedIn
@@ -776,7 +776,7 @@ export default function PortfolioExperience({
               href={PROFILE.flagshipApp}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2.5 rounded-full border border-cyan-400/50 bg-cyan-400/20 px-6 py-3.5 font-grotesk text-sm font-semibold text-cyan-100 shadow-[0_0_32px_rgba(34,211,238,0.25)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:bg-cyan-400/30"
+              className="group inline-flex items-center gap-2.5 rounded-full border border-cyan-400/50 bg-cyan-400/20 px-6 py-3.5 font-grotesk text-sm font-semibold text-cyan-100 shadow-[0_0_32px_rgba(34,211,238,0.25)] backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-cyan-400/30"
             >
               <Sparkles className="h-4 w-4" />
               Retinobolic Live Demo

@@ -65,12 +65,12 @@ export default function RealSpaceBackground() {
       powerPreference: "high-performance",
     });
     renderer.setSize(width, height);
-    const pr = isMobile ? 1 : Math.min(window.devicePixelRatio, 1.5);
+    const pr = isMobile ? 1 : Math.min(window.devicePixelRatio, 1.25);
     renderer.setPixelRatio(pr);
     renderer.setClearColor(0x020308, 1);
     container.appendChild(renderer.domElement);
 
-    const starCount = isMobile ? 800 : 2400;
+    const starCount = isMobile ? 750 : 1400;
     const positions = new Float32Array(starCount * 3);
     const sizes = new Float32Array(starCount);
     const speeds = new Float32Array(starCount);

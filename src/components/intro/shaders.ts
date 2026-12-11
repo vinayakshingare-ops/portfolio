@@ -91,9 +91,9 @@ export const NEBULA_FRAGMENT_SHADER = `
     float v = 0.0;
     float a = 0.5;
     mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 3; i++) {
       v += a * noise(p);
-      p = rot * p * 2.03;
+      p = rot * p * 2.02;
       a *= 0.5;
     }
     return v;
@@ -101,36 +101,26 @@ export const NEBULA_FRAGMENT_SHADER = `
 
   void main() {
     vec2 uv = vUv - 0.5;
-    uv += uMouse * 0.016;
+    uv += uMouse * 0.015;
 
     float t = uTime * 0.025;
+    float n1 = fbm(uv * 2.5 + vec2(t, -t * 0.6));
+    float n2 = fbm(uv * 3.2 - vec2(t * 0.5, t * 0.4) + n1 * 0.8);
 
-    vec2 q = vec2(
-      fbm(uv * 2.4 + vec2(t, -t * 0.6)),
-      fbm(uv * 2.4 + vec2(-t * 0.5, t * 0.8) + 4.2)
-    );
-    vec2 r = vec2(
-      fbm(uv * 3.1 + 1.4 * q + vec2(1.7, 9.2) + t * 0.4),
-      fbm(uv * 3.1 + 1.4 * q + vec2(8.3, 2.8) - t * 0.3)
-    );
-    float f = fbm(uv * 2.6 + r * 1.2);
+    float band = exp(-pow((uv.y - uv.x * 0.42) * 3.0, 2.0));
 
-    float band = exp(-pow((uv.y - uv.x * 0.42) * 3.2, 2.0));
-
-    vec3 deepVoid = vec3(0.002, 0.003, 0.009);
-    vec3 indigoDust = vec3(0.012, 0.020, 0.065);
-    vec3 cyanGlow = vec3(0.010, 0.105, 0.190);
-    vec3 violetGlow = vec3(0.105, 0.025, 0.185);
-    vec3 warmCore = vec3(0.09, 0.06, 0.13);
+    vec3 deepVoid = vec3(0.004, 0.006, 0.016);
+    vec3 indigoDust = vec3(0.016, 0.026, 0.082);
+    vec3 cyanGlow = vec3(0.014, 0.125, 0.22);
+    vec3 violetGlow = vec3(0.125, 0.036, 0.21);
 
     vec3 col = deepVoid;
-    col += indigoDust * band * (0.35 + f * 0.45);
-    col += cyanGlow * smoothstep(0.45, 0.90, q.x) * (0.28 + band * 0.32);
-    col += violetGlow * smoothstep(0.46, 0.92, r.y) * (0.30 + band * 0.30);
-    col += warmCore * pow(f, 3.2) * band * 0.30;
+    col += indigoDust * band * (0.42 + n1 * 0.52);
+    col += cyanGlow * smoothstep(0.38, 0.88, n1) * (0.30 + band * 0.34);
+    col += violetGlow * smoothstep(0.40, 0.90, n2) * (0.32 + band * 0.32);
 
-    float vignette = 1.0 - smoothstep(0.28, 0.88, length(uv));
-    col *= mix(0.28, 1.0, vignette);
+    float vignette = 1.0 - smoothstep(0.30, 0.90, length(uv));
+    col *= mix(0.35, 1.0, vignette);
 
     gl_FragColor = vec4(col, 1.0);
   }
