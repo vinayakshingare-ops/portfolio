@@ -87,6 +87,9 @@ export const metadata: Metadata = {
       "max-video-preview": -1,
     },
   },
+  verification: {
+    google: "01g_IGOx4LlLe6syZ_4mFNoFRHnKFHe-HiC0jD4v9ks",
+  },
 };
 
 const jsonLd = {
