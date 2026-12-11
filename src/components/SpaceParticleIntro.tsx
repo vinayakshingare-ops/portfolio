@@ -43,39 +43,45 @@ export default function SpaceParticleIntro({
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
+    const isMobile =
+      width < 768 || window.matchMedia("(pointer: coarse)").matches;
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 120);
     camera.position.set(0, 0, 5.9);
 
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !isMobile,
       alpha: false,
       powerPreference: "high-performance",
     });
     renderer.setSize(width, height);
-    const pixelRatio = Math.min(window.devicePixelRatio, 2);
+    const pixelRatio = Math.min(window.devicePixelRatio, isMobile ? 1.25 : 2);
     renderer.setPixelRatio(pixelRatio);
     renderer.setClearColor(0x020308, 1);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.88;
     container.appendChild(renderer.domElement);
 
-    // Post-processing pipeline with subtle cinematic UnrealBloom
-    const composer = new EffectComposer(renderer);
-    const renderPass = new RenderPass(scene, camera);
-    composer.addPass(renderPass);
+    // Use lightweight direct render on mobile GPUs; UnrealBloomPass on desktop
+    let composer: EffectComposer | null = null;
+    let bloomPass: UnrealBloomPass | null = null;
+    if (!isMobile) {
+      composer = new EffectComposer(renderer);
+      const renderPass = new RenderPass(scene, camera);
+      composer.addPass(renderPass);
 
-    const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(width, height),
-      0.24,
-      0.45,
-      0.78
-    );
-    composer.addPass(bloomPass);
+      bloomPass = new UnrealBloomPass(
+        new THREE.Vector2(width, height),
+        0.24,
+        0.45,
+        0.78
+      );
+      composer.addPass(bloomPass);
 
-    const outputPass = new OutputPass();
-    composer.addPass(outputPass);
+      const outputPass = new OutputPass();
+      composer.addPass(outputPass);
+    }
 
     // 1. Deep Space Nebula Background
     const nebulaUniforms = {
@@ -93,8 +99,8 @@ export default function SpaceParticleIntro({
     nebulaMesh.position.z = -24;
     scene.add(nebulaMesh);
 
-    // 2. Multi-Layer 3D Starfield
-    const starCount = 4000;
+    // 2. Multi-Layer 3D Starfield (scaled for mobile 60fps)
+    const starCount = isMobile ? 950 : 4000;
     const starPositions = new Float32Array(starCount * 3);
     const starSizes = new Float32Array(starCount);
     const starSpeeds = new Float32Array(starCount);
@@ -231,8 +237,8 @@ export default function SpaceParticleIntro({
     scene.add(nayakMesh);
 
     // 3. Ambient Floating Blue & Purple Particles + Subtle Trails (multi-depth)
-    const ambientParticleCount = 300;
-    const trailSegments = 5;
+    const ambientParticleCount = isMobile ? 90 : 300;
+    const trailSegments = isMobile ? 3 : 5;
     const totalAmbientNodes = ambientParticleCount * trailSegments;
 
     const ambPositions = new Float32Array(totalAmbientNodes * 3);
@@ -364,8 +370,8 @@ export default function SpaceParticleIntro({
     img.crossOrigin = "anonymous";
 
     img.onload = () => {
-      const sampleW = 380;
-      const sampleH = 214;
+      const sampleW = isMobile ? 190 : 380;
+      const sampleH = isMobile ? 107 : 214;
       const canvas = document.createElement("canvas");
       canvas.width = sampleW;
       canvas.height = sampleH;
@@ -518,24 +524,6 @@ export default function SpaceParticleIntro({
           0
         )
         .to(
-          bloomPass,
-          {
-            strength: 0.46,
-            duration: 0.5,
-            ease: "power2.out",
-          },
-          0
-        )
-        .to(
-          bloomPass,
-          {
-            strength: 0.22,
-            duration: 0.95,
-            ease: "power2.inOut",
-          },
-          0.55
-        )
-        .to(
           starUniforms.uWarp,
           {
             value: 1.35,
@@ -553,6 +541,26 @@ export default function SpaceParticleIntro({
           },
           1.0
         );
+
+      if (bloomPass) {
+        tl.to(
+          bloomPass,
+          {
+            strength: 0.46,
+            duration: 0.5,
+            ease: "power2.out",
+          },
+          0
+        ).to(
+          bloomPass,
+          {
+            strength: 0.22,
+            duration: 0.95,
+            ease: "power2.inOut",
+          },
+          0.55
+        );
+      }
     };
 
     const clock = new THREE.Clock();
@@ -578,7 +586,11 @@ export default function SpaceParticleIntro({
         camera.lookAt(0, 0, 0);
       }
 
-      composer.render();
+      if (composer) {
+        composer.render();
+      } else {
+        renderer.render(scene, camera);
+      }
     };
 
     animate();
@@ -590,11 +602,13 @@ export default function SpaceParticleIntro({
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-      composer.setSize(w, h);
-      bloomPass.resolution.set(w, h);
-      const pr = Math.min(window.devicePixelRatio, 2);
+      const pr = Math.min(window.devicePixelRatio, isMobile ? 1.25 : 2);
       renderer.setPixelRatio(pr);
-      composer.setPixelRatio(pr);
+      if (composer && bloomPass) {
+        composer.setSize(w, h);
+        bloomPass.resolution.set(w, h);
+        composer.setPixelRatio(pr);
+      }
       starUniforms.uPixelRatio.value = pr;
       ambUniforms.uPixelRatio.value = pr;
       portraitUniforms.uPixelRatio.value = pr;
@@ -620,7 +634,7 @@ export default function SpaceParticleIntro({
       hologramUniforms.uTexture.value?.dispose();
       portraitGeo?.dispose();
       portraitMat?.dispose();
-      composer.dispose();
+      composer?.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);

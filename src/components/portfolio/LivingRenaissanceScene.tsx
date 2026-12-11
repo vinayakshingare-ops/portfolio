@@ -38,19 +38,34 @@ export default function LivingRenaissanceScene({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const isMobile =
+      window.innerWidth < 768 || window.matchMedia("(pointer: coarse)").matches;
+
+    let isVisible = true;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+      },
+      { rootMargin: "150px" }
+    );
+    observer.observe(container);
+
     let targetX = 0;
     let targetY = 0;
     let currentX = 0;
     let currentY = 0;
 
     const handlePointerMove = (e: PointerEvent) => {
+      if (isMobile) return;
       const rect = container.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
       targetX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
       targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
     };
 
-    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    if (!isMobile) {
+      window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    }
 
     const resize = () => {
       canvas.width = container.clientWidth || window.innerWidth;
@@ -59,8 +74,9 @@ export default function LivingRenaissanceScene({
     resize();
     window.addEventListener("resize", resize);
 
-    // Floating golden Renaissance dust motes
-    const motes: DustMote[] = Array.from({ length: 42 }, () => ({
+    // Floating cyan & violet stardust motes (scaled for mobile 60fps)
+    const moteCount = isMobile ? 16 : 42;
+    const motes: DustMote[] = Array.from({ length: moteCount }, () => ({
       x: Math.random() * (canvas.width || 1280),
       y: Math.random() * (canvas.height || 800),
       r: 0.9 + Math.random() * 2.1,
@@ -75,19 +91,22 @@ export default function LivingRenaissanceScene({
 
     const tick = (now: number) => {
       rafId = requestAnimationFrame(tick);
+      if (!isVisible) return;
+
       const t = (now - startTime) * 0.001;
 
-      currentX += (targetX - currentX) * 0.045;
-      currentY += (targetY - currentY) * 0.045;
+      if (!isMobile) {
+        currentX += (targetX - currentX) * 0.045;
+        currentY += (targetY - currentY) * 0.045;
 
-      // Subtle breathing scale + GPU-accelerated 2.5D parallax tilt
-      const breathScale = 1.055 + Math.sin(t * 0.55) * 0.012;
-      const tx = -currentX * 16;
-      const ty = -currentY * 10;
-      const rotY = currentX * 1.8;
-      const rotX = -currentY * 1.4;
+        const breathScale = 1.055 + Math.sin(t * 0.55) * 0.012;
+        const tx = -currentX * 16;
+        const ty = -currentY * 10;
+        const rotY = currentX * 1.8;
+        const rotX = -currentY * 1.4;
 
-      imgLayer.style.transform = `perspective(1200px) translate3d(${tx}px, ${ty}px, 0) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(${breathScale})`;
+        imgLayer.style.transform = `perspective(1200px) translate3d(${tx}px, ${ty}px, 0) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(${breathScale})`;
+      }
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       for (const m of motes) {
@@ -119,7 +138,10 @@ export default function LivingRenaissanceScene({
 
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener("pointermove", handlePointerMove);
+      observer.disconnect();
+      if (!isMobile) {
+        window.removeEventListener("pointermove", handlePointerMove);
+      }
       window.removeEventListener("resize", resize);
     };
   }, []);

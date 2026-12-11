@@ -52,6 +52,8 @@ export default function RealSpaceBackground() {
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
+    const isMobile =
+      width < 768 || window.matchMedia("(pointer: coarse)").matches;
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 100);
@@ -63,12 +65,12 @@ export default function RealSpaceBackground() {
       powerPreference: "high-performance",
     });
     renderer.setSize(width, height);
-    const pr = Math.min(window.devicePixelRatio, 1.5);
+    const pr = isMobile ? 1 : Math.min(window.devicePixelRatio, 1.5);
     renderer.setPixelRatio(pr);
     renderer.setClearColor(0x020308, 1);
     container.appendChild(renderer.domElement);
 
-    const starCount = 2400;
+    const starCount = isMobile ? 800 : 2400;
     const positions = new Float32Array(starCount * 3);
     const sizes = new Float32Array(starCount);
     const speeds = new Float32Array(starCount);

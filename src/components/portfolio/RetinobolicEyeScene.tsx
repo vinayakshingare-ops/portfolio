@@ -7,8 +7,7 @@ import * as THREE from "three";
  * Generates high-resolution 1024x1024 anatomical sclera + iris + pupil color & bump maps
  * for a UV sphere whose front pole (+Z when rotated) holds the iris.
  */
-function createEyeTextures() {
-  const size = 1024;
+function createEyeTextures(size = 1024) {
   const colorCanvas = document.createElement("canvas");
   colorCanvas.width = size;
   colorCanvas.height = size;
@@ -176,18 +175,29 @@ export default function RetinobolicEyeScene() {
 
     const width = container.clientWidth || 400;
     const height = container.clientHeight || 380;
+    const isMobile =
+      window.innerWidth < 768 || window.matchMedia("(pointer: coarse)").matches;
+
+    let isVisible = true;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+      },
+      { rootMargin: "160px" }
+    );
+    observer.observe(container);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 50);
     camera.position.set(0, 0, 5.4);
 
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !isMobile,
       alpha: true,
       powerPreference: "high-performance",
     });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.1;
@@ -216,10 +226,11 @@ export default function RetinobolicEyeScene() {
     const eyeballGroup = new THREE.Group();
     scene.add(eyeballGroup);
 
-    const { colorMap, bumpMap } = createEyeTextures();
+    const { colorMap, bumpMap } = createEyeTextures(isMobile ? 512 : 1024);
 
     // Inner Anatomical Sclera + Iris + Pupil Sphere
-    const eyeGeo = new THREE.SphereGeometry(1.42, 96, 96);
+    const segs = isMobile ? 48 : 96;
+    const eyeGeo = new THREE.SphereGeometry(1.42, segs, segs);
     const eyeMat = new THREE.MeshStandardMaterial({
       map: colorMap,
       bumpMap,
@@ -232,15 +243,15 @@ export default function RetinobolicEyeScene() {
     eyeMesh.rotation.x = Math.PI / 2;
     eyeballGroup.add(eyeMesh);
 
-    // Glossy Wet Cornea Outer Dome (catches real 3D specular catchlights!)
-    const corneaGeo = new THREE.SphereGeometry(1.455, 64, 64);
+    // Glossy Wet Cornea Outer Dome (skip expensive transmission pass on mobile GPUs)
+    const corneaGeo = new THREE.SphereGeometry(1.455, isMobile ? 36 : 64, isMobile ? 36 : 64);
     const corneaMat = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
       roughness: 0.02,
       metalness: 0.0,
-      transmission: 0.92,
+      transmission: isMobile ? 0 : 0.92,
       transparent: true,
-      opacity: 0.34,
+      opacity: isMobile ? 0.22 : 0.34,
       ior: 1.4,
       reflectivity: 1.0,
       clearcoat: 1.0,
@@ -281,25 +292,37 @@ export default function RetinobolicEyeScene() {
     let targetYaw = 0;
     let targetPitch = 0;
 
-    const handlePointerMove = (e: PointerEvent) => {
+    const updateTargetFromXY = (clientX: number, clientY: number) => {
       const rect = container.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
-      const nx = THREE.MathUtils.clamp((e.clientX - cx) / (window.innerWidth * 0.45), -1, 1);
-      const ny = THREE.MathUtils.clamp((e.clientY - cy) / (window.innerHeight * 0.45), -1, 1);
+      const nx = THREE.MathUtils.clamp((clientX - cx) / (window.innerWidth * 0.45), -1, 1);
+      const ny = THREE.MathUtils.clamp((clientY - cy) / (window.innerHeight * 0.45), -1, 1);
 
       targetYaw = nx * 0.48;
       targetPitch = ny * 0.34;
     };
 
+    const handlePointerMove = (e: PointerEvent) => {
+      updateTargetFromXY(e.clientX, e.clientY);
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (e.touches.length > 0) {
+        updateTargetFromXY(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    };
+
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("touchmove", handleTouchMove, { passive: true });
 
     const clock = new THREE.Clock();
     let rafId = 0;
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
+      if (!isVisible) return;
       const t = clock.getElapsedTime();
 
       // Subtle natural micro-saccade + smooth damped cursor tracking
@@ -332,7 +355,9 @@ export default function RetinobolicEyeScene() {
 
     return () => {
       cancelAnimationFrame(rafId);
+      observer.disconnect();
       window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("touchmove", handleTouchMove);
       window.removeEventListener("resize", handleResize);
       eyeGeo.dispose();
       eyeMat.dispose();

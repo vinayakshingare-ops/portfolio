@@ -92,6 +92,17 @@ export default function SmartLCATerrainMap({
 
     const width = container.clientWidth || 360;
     const height = container.clientHeight || 300;
+    const isMobile =
+      window.innerWidth < 768 || window.matchMedia("(pointer: coarse)").matches;
+
+    let isVisible = true;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+      },
+      { rootMargin: "160px" }
+    );
+    observer.observe(container);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 60);
@@ -99,12 +110,12 @@ export default function SmartLCATerrainMap({
     camera.lookAt(0, 0, 0);
 
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !isMobile,
       alpha: true,
       powerPreference: "high-performance",
     });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.25 : 2));
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
@@ -254,6 +265,7 @@ export default function SmartLCATerrainMap({
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
+      if (!isVisible) return;
       const t = clock.getElapsedTime();
 
       terrainUniforms.uTime.value = t;
@@ -285,6 +297,7 @@ export default function SmartLCATerrainMap({
 
     return () => {
       cancelAnimationFrame(rafId);
+      observer.disconnect();
       domEl.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointerup", handlePointerUp);
       window.removeEventListener("pointermove", handlePointerMove);
@@ -310,7 +323,7 @@ export default function SmartLCATerrainMap({
     <div className="relative w-full">
       <div
         ref={mountRef}
-        className="h-64 w-full cursor-grab active:cursor-grabbing sm:h-72"
+        className="h-64 w-full touch-none cursor-grab active:cursor-grabbing sm:h-72"
         aria-label="Interactive SmartLCA 3D Satellite NDVI & Mining Terrain Map"
       />
 

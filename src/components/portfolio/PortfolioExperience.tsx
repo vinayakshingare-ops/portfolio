@@ -89,7 +89,7 @@ function GlassProjectCard({
       ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`gsap-glass-card group relative overflow-hidden rounded-3xl border border-white/15 bg-black/50 backdrop-blur-xl shadow-[0_24px_80px_rgba(0,0,0,0.65)] transition-all duration-300 ease-out hover:border-cyan-400/45 hover:shadow-[0_28px_80px_rgba(56,189,248,0.16)] ${
+      className={`gsap-glass-card group relative overflow-hidden rounded-3xl border border-white/15 bg-black/60 backdrop-blur-md md:bg-black/50 md:backdrop-blur-xl shadow-[0_24px_80px_rgba(0,0,0,0.65)] transition-all duration-300 ease-out hover:border-cyan-400/45 hover:shadow-[0_28px_80px_rgba(56,189,248,0.16)] ${
         featured ? "p-7 sm:p-9" : "p-6 sm:p-7"
       }`}
     >
@@ -217,20 +217,25 @@ export default function PortfolioExperience({
   useEffect(() => {
     if (!isEntered) return;
 
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-    });
-    lenisRef.current = lenis;
+    const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
+    let lenis: Lenis | null = null;
+    let rafCallback: ((time: number) => void) | null = null;
 
-    lenis.on("scroll", ScrollTrigger.update);
+    if (!isTouchDevice) {
+      lenis = new Lenis({
+        duration: 1.2,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+      });
+      lenisRef.current = lenis;
+      lenis.on("scroll", ScrollTrigger.update);
 
-    const rafCallback = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(rafCallback);
-    gsap.ticker.lagSmoothing(0);
+      rafCallback = (time: number) => {
+        lenis?.raf(time * 1000);
+      };
+      gsap.ticker.add(rafCallback);
+      gsap.ticker.lagSmoothing(0);
+    }
 
     const ctx = gsap.context(() => {
       CHAPTERS.forEach((ch) => {
@@ -311,8 +316,10 @@ export default function PortfolioExperience({
 
     return () => {
       ctx.revert();
-      gsap.ticker.remove(rafCallback);
-      lenis.destroy();
+      if (rafCallback) {
+        gsap.ticker.remove(rafCallback);
+      }
+      lenis?.destroy();
       lenisRef.current = null;
     };
   }, [isEntered]);
